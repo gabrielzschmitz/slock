@@ -99,17 +99,11 @@ sudo nixos-rebuild switch
 
 This build includes the following patches:
 
-<!--  - [center](https://tools.suckless.org/slock/patches/center/) -->
-<!--  - [slock padding](https://tools.suckless.org/slock/patches/dmenupadding/) -->
-<!--  - [fuzzy highlight](https://tools.suckless.org/slock/patches/fuzzyhighlight/) -->
-<!--  - [fuzzy match](https://tools.suckless.org/slock/patches/fuzzymatch/) -->
-<!--  - [line height](https://tools.suckless.org/slock/patches/line-height/) -->
-<!--  - [lines below prompt and full width](https://tools.suckless.org/slock/patches/lines-below-prompt/) -->
-<!--  - [managed](https://tools.suckless.org/slock/patches/managed/) -->
-<!--  - [mouse support and motion](https://tools.suckless.org/slock/patches/mouse-support/) -->
-<!--  - [numbers](https://tools.suckless.org/slock/patches/numbers) -->
-<!--  - [password](https://tools.suckless.org/slock/patches/password) -->
-<!--  - [Xresources](https://tools.suckless.org/slock/patches/xresources) -->
+- [dwm logo and blurscreen](https://tools.suckless.org/slock/patches/dwmlogoandblurscreen/)
+- [alternate colors](https://tools.suckless.org/slock/patches/alternate-colors/)
+- [caps color](https://tools.suckless.org/slock/patches/capscolor/)
+- [media keys](https://tools.suckless.org/slock/patches/mediakeys/)
+- [Xresources](https://tools.suckless.org/slock/patches/xresources/)
 
 All patch files are available in [`src/patches/`](./src/patches/).
 
