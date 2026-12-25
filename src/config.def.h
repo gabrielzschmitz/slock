@@ -38,14 +38,15 @@ ResourcePref resources[] = {
 /* treat a cleared input like a wrong password (color) */
 static const int failonclear = 1;
 
-/* dwm logo geometry (grid units) */
-static const int logosize = 75;
-static const int logow = 12; /* Grid width for center alignment */
-static const int logoh = 6;  /* Grid height for center alignment */
+/* Custom GZS logo geometry (grid units) */
+static const int logosize = 50;
+static const int logow = 23; /* Grid width for center alignment */
+static const int logoh = 12; /* Grid height for center alignment */
 
-static XRectangle rectangles[9] = {
-  {0, 3, 1, 3}, {1, 3, 2, 1}, {0, 5, 8, 1}, {3, 0, 1, 5},  {5, 3, 1, 2},
-  {7, 3, 1, 2}, {8, 3, 4, 1}, {9, 4, 1, 2}, {11, 4, 1, 2},
+static XRectangle rectangles[13] = {
+  {7, 0, 4, 1},  {6, 1, 2, 1},   {6, 2, 2, 1},   {9, 2, 2, 1},  {7, 3, 4, 1},
+  {11, 4, 4, 1}, {13, 5, 1, 1},  {12, 6, 1, 1},  {11, 7, 4, 1}, {15, 8, 3, 1},
+  {14, 9, 2, 1}, {16, 10, 2, 1}, {14, 11, 3, 1},
 };
 
 /* Media keys handled while locked (masks match dwm keybindings) */

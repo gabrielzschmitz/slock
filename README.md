@@ -124,8 +124,9 @@ make
 ### Xresources (`xrdb`)
 
 The Xresources patch loads colors and blur/pixelation settings at startup.
-Colors apply to the dwm logo on the blurred screen; `slock.background` is the
-fallback screen background when the blurred screenshot is unavailable.
+Colors apply to the centered GZS custom logo on the blurred screen;
+`slock.background` is the fallback screen background when the blurred
+screenshot is unavailable.
 
 Add your preferred colors to `~/.Xresources`:
 
