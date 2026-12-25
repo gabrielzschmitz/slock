@@ -128,6 +128,10 @@ Colors apply to the centered GZS custom logo on the blurred screen;
 `slock.background` is the fallback screen background when the blurred
 screenshot is unavailable.
 
+Each logo rectangle in `src/config.def.h` sets a subtle HSL lightness offset
+from the active logo color. The glyphs map to `█ = 0`, `▓ = -8`, `▒ = -16`, and
+`░ = -24`; hue and saturation stay unchanged.
+
 Add your preferred colors to `~/.Xresources`:
 
 ```xresources

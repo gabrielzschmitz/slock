@@ -16,6 +16,7 @@
 #include <ctype.h>
 #include <errno.h>
 #include <grp.h>
+#include <math.h>
 #include <pwd.h>
 #include <stdarg.h>
 #include <stdio.h>
@@ -56,6 +57,10 @@ typedef struct {
   KeySym keysym;
   const char* cmd;
 } MediaKey;
+
+typedef struct {
+  int x, y, width, height, lightness;
+} LogoRect;
 
 #include "config.h"
 
@@ -165,9 +170,94 @@ static void resizerectangles(struct lock* lock) {
   }
 }
 
+static void rgbtohsl(const XColor* color, double* h, double* s, double* l) {
+  double r = color->red / 65535.0;
+  double g = color->green / 65535.0;
+  double b = color->blue / 65535.0;
+  double max = fmax(r, fmax(g, b));
+  double min = fmin(r, fmin(g, b));
+  double delta = max - min;
+
+  *l = (max + min) / 2.0;
+  if (delta == 0.0) {
+    *h = *s = 0.0;
+    return;
+  }
+  *s = delta / (1.0 - fabs(2.0 * *l - 1.0));
+  if (max == r)
+    *h = fmod((g - b) / delta, 6.0);
+  else if (max == g)
+    *h = (b - r) / delta + 2.0;
+  else
+    *h = (r - g) / delta + 4.0;
+  *h /= 6.0;
+  if (*h < 0.0) *h += 1.0;
+}
+
+static void hsltorgb(double h, double s, double l, XColor* color) {
+  double c = (1.0 - fabs(2.0 * l - 1.0)) * s;
+  double x = c * (1.0 - fabs(fmod(h * 6.0, 2.0) - 1.0));
+  double m = l - c / 2.0;
+  double r, g, b;
+
+  if (h < 1.0 / 6.0)
+    r = c, g = x, b = 0.0;
+  else if (h < 2.0 / 6.0)
+    r = x, g = c, b = 0.0;
+  else if (h < 3.0 / 6.0)
+    r = 0.0, g = c, b = x;
+  else if (h < 4.0 / 6.0)
+    r = 0.0, g = x, b = c;
+  else if (h < 5.0 / 6.0)
+    r = x, g = 0.0, b = c;
+  else
+    r = c, g = 0.0, b = x;
+
+  color->red = (unsigned short)((r + m) * 65535.0 + 0.5);
+  color->green = (unsigned short)((g + m) * 65535.0 + 0.5);
+  color->blue = (unsigned short)((b + m) * 65535.0 + 0.5);
+  color->flags = DoRed | DoGreen | DoBlue;
+}
+
 static void drawlogo(Display* dpy, struct lock* lock, int color) {
-  XSetForeground(dpy, lock->gc, lock->colors[color]);
-  XFillRectangles(dpy, lock->win, lock->gc, lock->rectangles, LEN(rectangles));
+  int i, j, ncolors = 0, allocated[LEN(rectangles)];
+  int lightness[LEN(rectangles)];
+  unsigned long pixels[LEN(rectangles)];
+  XColor base;
+  double h, s, l;
+  Colormap cmap = DefaultColormap(dpy, lock->screen);
+
+  base.pixel = lock->colors[color];
+  XQueryColor(dpy, cmap, &base);
+  rgbtohsl(&base, &h, &s, &l);
+  for (i = 0; i < LEN(rectangles); i++) {
+    for (j = 0; j < ncolors; j++)
+      if (lightness[j] == rectangles[i].lightness) break;
+    if (j == ncolors) {
+      XColor segment = {0};
+      double segment_l = l + rectangles[i].lightness / 255.0;
+
+      if (segment_l < 0.0) segment_l = 0.0;
+      if (segment_l > 1.0) segment_l = 1.0;
+      segment.flags = DoRed | DoGreen | DoBlue;
+      hsltorgb(h, s, segment_l, &segment);
+      if (XAllocColor(dpy, cmap, &segment)) {
+        pixels[j] = segment.pixel;
+        allocated[j] = 1;
+      } else {
+        pixels[j] = lock->colors[color];
+        allocated[j] = 0;
+      }
+      lightness[j] = rectangles[i].lightness;
+      ncolors++;
+    }
+    XSetForeground(dpy, lock->gc, pixels[j]);
+    XFillRectangle(dpy, lock->win, lock->gc, lock->rectangles[i].x,
+                   lock->rectangles[i].y, lock->rectangles[i].width,
+                   lock->rectangles[i].height);
+  }
+  for (i = 0; i < ncolors; i++)
+    if (allocated[i]) XFreeColors(dpy, cmap, &pixels[i], 1, 0);
   XSync(dpy, False);
 }
 

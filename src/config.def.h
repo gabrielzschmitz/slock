@@ -4,7 +4,7 @@ static const char* group = "nogroup";
 
 static const char* colorname[NUMCOLS] = {
   [BACKGROUND] = "#abb2bf",    /* fallback screen background */
-  [INIT] = "#14171c",          /* after initialization */
+  [INIT] = "#abb2bf",          /* after initialization */
   [INPUT] = "#49919a",         /* during input */
   [INPUT_ALT] = "#56b6c2",     /* during input after a failed attempt */
   [FAILED] = "#be5046",        /* wrong password */
@@ -47,10 +47,37 @@ static const int logosize = 50;
 static const int logow = 23; /* Grid width for center alignment */
 static const int logoh = 12; /* Grid height for center alignment */
 
-static XRectangle rectangles[13] = {
-  {7, 0, 4, 1},  {6, 1, 2, 1},   {6, 2, 2, 1},   {9, 2, 2, 1},  {7, 3, 4, 1},
-  {11, 4, 4, 1}, {13, 5, 1, 1},  {12, 6, 1, 1},  {11, 7, 4, 1}, {15, 8, 3, 1},
-  {14, 9, 2, 1}, {16, 10, 2, 1}, {14, 11, 3, 1},
+/* Per-segment HSL lightness offset from the active logo color (-255 to 255). */
+/* Subtle shades: █=0, ▓=-8, ▒=-16, ░=-24. */
+/* LOGO :=
++----------------------+
+|      █▓▒░            |
+|     █░               |
+|     █░ ▓█            |
+|      █▓▒░            |
+|          █▓▒░        |
+|            ▓         |
+|           ▒          |
+|          █▓▒░        |
+|              █▓▒     |
+|             █▒       |
+|               ▒░     |
+|             █▓▒      |
++----------------------+
+*/
+static LogoRect rectangles[] = {
+  {7, 0, 1, 1, 0},     {8, 0, 1, 1, -8},   {9, 0, 1, 1, -16},
+  {10, 0, 1, 1, -24},  {6, 1, 1, 1, 0},    {7, 1, 1, 1, -24},
+  {6, 2, 1, 1, 0},     {7, 2, 1, 1, -24},  {9, 2, 1, 1, -8},
+  {10, 2, 1, 1, 0},    {7, 3, 1, 1, 0},    {8, 3, 1, 1, -8},
+  {9, 3, 1, 1, -16},   {10, 3, 1, 1, -24}, {11, 4, 1, 1, 0},
+  {12, 4, 1, 1, -8},   {13, 4, 1, 1, -16}, {14, 4, 1, 1, -24},
+  {13, 5, 1, 1, -8},   {12, 6, 1, 1, -16}, {11, 7, 1, 1, 0},
+  {12, 7, 1, 1, -8},   {13, 7, 1, 1, -16}, {14, 7, 1, 1, -24},
+  {15, 8, 1, 1, 0},    {16, 8, 1, 1, -8},  {17, 8, 1, 1, -16},
+  {14, 9, 1, 1, 0},    {15, 9, 1, 1, -16}, {16, 10, 1, 1, -16},
+  {17, 10, 1, 1, -24}, {14, 11, 1, 1, 0},  {15, 11, 1, 1, -8},
+  {16, 11, 1, 1, -16},
 };
 
 /* Media keys handled while locked (masks match dwm keybindings) */
