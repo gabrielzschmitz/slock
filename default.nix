@@ -3,7 +3,9 @@
   stdenv,
   libX11,
   libXext,
+  libXinerama,
   libXrandr,
+  imlib2,
   libxcrypt,
   pkg-config,
 }:
@@ -19,7 +21,9 @@ stdenv.mkDerivation {
   buildInputs = [
     libX11
     libXext
+    libXinerama
     libXrandr
+    imlib2
     libxcrypt
   ];
 

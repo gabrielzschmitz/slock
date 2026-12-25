@@ -6,8 +6,8 @@
 <a href="https://www.buymeacoffee.com/gabrielzschmitz" target="_blank"><img src="https://www.buymeacoffee.com/assets/img/custom_images/orange_img.png" alt="Buy Me A Coffee" style="height: 20px !important;width: 87px;" ></a>
 <a href="https://github.com/gabrielzschmitz/slock"><img src="https://img.shields.io/github/stars/gabrielzschmitz/slock?style=social" alt="Give me a Star"></a>
 
-slock (simple lock) is a lightweight and efficient display locker for X,
-configuration changes. custom build maintained by
+slock (simple lock) is a lightweight and efficient display locker for X, a
+custom build maintained by
 [gabrielzschmitz](https://github.com/gabrielzschmitz), incorporating patches
 and configuration changes.
 
@@ -113,7 +113,7 @@ All patch files are available in [`src/patches/`](./src/patches/).
 
 The program can be customized through `src/config.def.h` and `src/config.mk`.
 
-After changing the configuration, rebuild the terminal:
+After changing the configuration, rebuild slock:
 
 ```sh
 cd src/
@@ -121,38 +121,46 @@ make clean
 make
 ```
 
-<!--  ### Xresources (`xrdb`) -->
+### Xresources (`xrdb`)
 
-<!--  The Xresources patch allows supported program settings to be configured -->
-<!--  through Xresources instead of hardcoding them in `config.def.h`. -->
+The Xresources patch loads colors and blur/pixelation settings at startup.
+Colors apply to the dwm logo on the blurred screen; `slock.background` is the
+fallback screen background when the blurred screenshot is unavailable.
 
-<!--  Add your preferred settings to `~/.Xresources`, for example: -->
+Add your preferred colors to `~/.Xresources`:
 
-<!--  ```xresources -->
-<!--  ! Slock options -->
-<!--  slock.font:          SFMono Nerd Font:antialias=true:autohint=true:pixelsize=20 -->
-<!--  ! slock.prompt:        PROMPT -->
-<!--  slock.topbar:        1 -->
-<!--  slock.lines:         8 -->
+```xresources
+! Fallback background
+slock.background: #abb2bf
 
-<!--  ! Slock colors -->
-<!--  slock.background:    #14171c -->
-<!--  slock.foreground:    #abb2bf -->
-<!--  slock.backgroundSel: #61afef -->
-<!--  slock.foregroundSel: #14171c -->
-<!--  slock.backgroundOut: #56b6c2 -->
-<!--  slock.foregroundOut: #181b21 -->
-<!--  slock.backgroundNormHighlight: #14171c -->
-<!--  slock.foregroundNormHighlight: #d19a66 -->
-<!--  slock.backgroundSelHighlight:  #61afef -->
-<!--  slock.foregroundSelHighlight:  #d19a66 -->
-<!--  ``` -->
+! Logo color after initialization
+slock.init:       #14171c
 
-<!--  Load the settings with `xrdb`: -->
+! Logo colors during input (swapped after each failed attempt)
+slock.input:      #49919a
+slock.input_alt:  #56b6c2
 
-<!--  ```sh -->
-<!--  xrdb -merge ~/.Xresources -->
-<!--  ``` -->
+! Logo color on wrong password
+slock.failed:     #be5046
+
+! Logo colors when CapsLock is on (swapped after each failed attempt)
+slock.caps:       #4889be
+slock.caps_alt:   #61afef
+
+! Blur toggle (0 or 1) and radius
+slock.blur:        1
+slock.blur_radius: 5
+
+! Pixelation toggle (0 or 1) and block size
+slock.pixelation: 0
+slock.pixel_size: 8
+```
+
+Load the settings with `xrdb`:
+
+```sh
+xrdb -merge ~/.Xresources
+```
 
 ---
 

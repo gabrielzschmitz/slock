@@ -16,7 +16,9 @@ pkgs.mkShell {
   buildInputs = with pkgs; [
     libX11
     libXext
+    libXinerama
     libXrandr
+    imlib2
     libxcrypt
   ];
 }

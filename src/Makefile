@@ -13,14 +13,14 @@ all: slock
 
 ${OBJ}: config.h config.mk util.h
 
-config.h:
+config.h: config.def.h
 	cp config.def.h $@
 
 slock: ${OBJ}
 	${CC} -o $@ ${OBJ} ${LDFLAGS}
 
 clean:
-	rm -f slock ${OBJ} slock-${VERSION}.tar.gz
+	rm -f config.h slock ${OBJ} slock-${VERSION}.tar.gz
 
 dist: clean
 	mkdir -p slock-${VERSION}
