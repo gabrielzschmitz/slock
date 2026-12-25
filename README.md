@@ -16,7 +16,13 @@ and configuration changes.
 ## Features
 
 - Minimal and lightweight display locker
-- Xresources support for dynamic configuration
+- Blurred and optionally pixelated desktop background
+- Centered custom GZS logo with per-segment HSL lightness
+- State colors for input, failed attempts, CapsLock, and Backspace
+- Alternating input and CapsLock colors after failed attempts
+- Media, volume, and brightness key commands while locked
+- Xresources configuration for colors, blur, and pixelation
+- Multi-monitor support with Xinerama and RandR
 - Nix flake, Nix package, and development shell included
 
 ---
