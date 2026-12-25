@@ -14,16 +14,9 @@ pkgs.mkShell {
   ];
 
   buildInputs = with pkgs; [
-    fontconfig
-    freetype
-    libX11
-    imlib2
-    libXinerama
-    libXrandr
     libX11
     libXext
-    libXft
-    zlib
+    libXrandr
     libxcrypt
   ];
 }

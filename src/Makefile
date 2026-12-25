@@ -38,9 +38,15 @@ install: all
 	mkdir -p ${DESTDIR}${MANPREFIX}/man1
 	sed "s/VERSION/${VERSION}/g" <slock.1 >${DESTDIR}${MANPREFIX}/man1/slock.1
 	chmod 644 ${DESTDIR}${MANPREFIX}/man1/slock.1
+	mkdir -p ${DESTDIR}${ICONPREFIX}/hicolor/scalable/apps
+	cp -f ../slock.svg ${DESTDIR}${ICONPREFIX}/hicolor/scalable/apps/slock.svg
+	mkdir -p ${DESTDIR}${ICONPREFIX}/hicolor/256x256/apps
+	cp -f slock.png ${DESTDIR}${ICONPREFIX}/hicolor/256x256/apps/slock.png
 
 uninstall:
 	rm -f ${DESTDIR}${PREFIX}/bin/slock
 	rm -f ${DESTDIR}${MANPREFIX}/man1/slock.1
+	rm -f ${DESTDIR}${ICONPREFIX}/hicolor/scalable/apps/slock.svg
+	rm -f ${DESTDIR}${ICONPREFIX}/hicolor/256x256/apps/slock.png
 
 .PHONY: all clean dist install uninstall
