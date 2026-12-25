@@ -29,7 +29,18 @@
 
 char* argv0;
 
-enum { BACKGROUND, INIT, INPUT, INPUT_ALT, FAILED, CAPS, CAPS_ALT, NUMCOLS };
+enum {
+  BACKGROUND,
+  INIT,
+  INPUT,
+  INPUT_ALT,
+  FAILED,
+  CAPS,
+  CAPS_ALT,
+  BACKSPACE,
+  BACKSPACE_ALT,
+  NUMCOLS
+};
 
 /* Xresources preferences */
 enum resource_type { STRING = 0, INTEGER = 1, FLOAT = 2 };
@@ -51,8 +62,8 @@ typedef struct {
 static uid_t owner_uid, drop_uid;
 static gid_t owner_gid, drop_gid;
 static unsigned int numlockmask;
-static char *owner_name;
-static char *owner_home;
+static char* owner_name;
+static char* owner_home;
 
 struct lock {
   int screen;
@@ -160,14 +171,12 @@ static void drawlogo(Display* dpy, struct lock* lock, int color) {
   XSync(dpy, False);
 }
 
-static unsigned int
-cleanmask(unsigned int mask) {
+static unsigned int cleanmask(unsigned int mask) {
   return mask & ~(LockMask | numlockmask);
 }
 
 /* Keyboard grab blocks dwm's passive grabs. Run configured commands as user. */
-static void
-run_media_cmd(Display* dpy, const char* cmd) {
+static void run_media_cmd(Display* dpy, const char* cmd) {
   pid_t pid, child;
   int status, xfd = ConnectionNumber(dpy);
 
@@ -178,8 +187,8 @@ run_media_cmd(Display* dpy, const char* cmd) {
     char runtime_dir[64];
     char bus_address[128];
 
-    if (initgroups(owner_name, owner_gid) < 0 ||
-        setgid(owner_gid) < 0 || setuid(owner_uid) < 0)
+    if (initgroups(owner_name, owner_gid) < 0 || setgid(owner_gid) < 0 ||
+        setuid(owner_uid) < 0)
       _exit(1);
     if (owner_home) setenv("HOME", owner_home, 1);
     setenv("USER", owner_name, 1);
@@ -187,20 +196,18 @@ run_media_cmd(Display* dpy, const char* cmd) {
     snprintf(runtime_dir, sizeof(runtime_dir), "/run/user/%u",
              (unsigned int)owner_uid);
     setenv("XDG_RUNTIME_DIR", runtime_dir, 1);
-    snprintf(bus_address, sizeof(bus_address), "unix:path=%s/bus",
-             runtime_dir);
+    snprintf(bus_address, sizeof(bus_address), "unix:path=%s/bus", runtime_dir);
     if (access(bus_address + sizeof("unix:path=") - 1, F_OK) == 0)
       setenv("DBUS_SESSION_BUS_ADDRESS", bus_address, 1);
     child = fork();
     if (child < 0) _exit(1);
     if (child > 0) _exit(0);
     close(xfd);
-    execl("/bin/sh", "sh", "-c", cmd, (char *)NULL);
+    execl("/bin/sh", "sh", "-c", cmd, (char*)NULL);
     _exit(127);
   }
   if (pid > 0)
-    while (waitpid(pid, &status, 0) < 0 && errno == EINTR)
-      ;
+    while (waitpid(pid, &status, 0) < 0 && errno == EINTR);
   if (seteuid(drop_uid) < 0) die("slock: seteuid: %s\n", strerror(errno));
 }
 
@@ -208,7 +215,7 @@ static void readpw(Display* dpy, struct xrandr* rr, struct lock** locks,
                    int nscreens, const char* hash) {
   XRRScreenChangeNotifyEvent* rre;
   char buf[32], passwd[256], *inputhash;
-  int caps, num, screen, running, failure, oldc, input_alt;
+  int caps, num, screen, running, failure, oldc, input_alt, keycolor;
   unsigned int len, color, indicators;
   KeySym ksym;
   XEvent ev;
@@ -226,6 +233,7 @@ static void readpw(Display* dpy, struct xrandr* rr, struct lock** locks,
 
   while (running && !XNextEvent(dpy, &ev)) {
     if (ev.type == KeyPress) {
+      keycolor = -1;
       explicit_bzero(&buf, sizeof(buf));
       num = XLookupString(&ev.xkey, buf, sizeof(buf), &ksym, 0);
       if (IsKeypadKey(ksym)) {
@@ -269,7 +277,12 @@ static void readpw(Display* dpy, struct xrandr* rr, struct lock** locks,
           len = 0;
           break;
         case XK_BackSpace:
-          if (len) passwd[--len] = '\0';
+          if (len) {
+            passwd[--len] = '\0';
+            keycolor = (ev.xkey.state & Mod1Mask) ? BACKSPACE_ALT : BACKSPACE;
+          } else {
+            keycolor = FAILED;
+          }
           break;
         case XK_Caps_Lock:
           caps = !caps;
@@ -285,9 +298,10 @@ static void readpw(Display* dpy, struct xrandr* rr, struct lock** locks,
           }
           break;
       }
-      color = len ? (caps ? (input_alt ? CAPS_ALT : CAPS)
-                          : (input_alt ? INPUT_ALT : INPUT))
-                  : ((failure || failonclear) ? FAILED : INIT);
+      color = keycolor >= 0 ? keycolor
+              : len         ? (caps ? (input_alt ? CAPS_ALT : CAPS)
+                                    : (input_alt ? INPUT_ALT : INPUT))
+                            : ((failure || failonclear) ? FAILED : INIT);
       if (running && oldc != color) {
         for (screen = 0; screen < nscreens; screen++) {
           if (locks[screen]->bgmap)

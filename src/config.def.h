@@ -3,13 +3,15 @@ static const char* user = "nobody";
 static const char* group = "nogroup";
 
 static const char* colorname[NUMCOLS] = {
-  [BACKGROUND] = "#abb2bf", /* fallback screen background */
-  [INIT] = "#14171c",       /* after initialization */
-  [INPUT] = "#49919a",      /* during input */
-  [INPUT_ALT] = "#56b6c2",  /* during input after a failed attempt */
-  [FAILED] = "#be5046",     /* wrong password */
-  [CAPS] = "#4889be",       /* CapsLock on */
-  [CAPS_ALT] = "#61afef",   /* CapsLock on after a failed attempt */
+  [BACKGROUND] = "#abb2bf",    /* fallback screen background */
+  [INIT] = "#14171c",          /* after initialization */
+  [INPUT] = "#49919a",         /* during input */
+  [INPUT_ALT] = "#56b6c2",     /* during input after a failed attempt */
+  [FAILED] = "#be5046",        /* wrong password */
+  [CAPS] = "#4889be",          /* CapsLock on */
+  [CAPS_ALT] = "#61afef",      /* CapsLock on after a failed attempt */
+  [BACKSPACE] = "#7560d3",     /* Backspace */
+  [BACKSPACE_ALT] = "#8677cf", /* Alt+Backspace */
 };
 
 /* Blur and pixelation (0 or 1, overridable via Xresources) */
@@ -29,6 +31,8 @@ ResourcePref resources[] = {
   {"failed", STRING, &colorname[FAILED]},
   {"caps", STRING, &colorname[CAPS]},
   {"caps_alt", STRING, &colorname[CAPS_ALT]},
+  {"backspace", STRING, &colorname[BACKSPACE]},
+  {"backspace_alt", STRING, &colorname[BACKSPACE_ALT]},
   {"blur", INTEGER, &blur},
   {"blur_radius", INTEGER, &blurRadius},
   {"pixelation", INTEGER, &pixelation},

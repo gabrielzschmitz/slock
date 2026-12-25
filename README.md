@@ -132,21 +132,25 @@ Add your preferred colors to `~/.Xresources`:
 
 ```xresources
 ! Fallback background
-slock.background: #abb2bf
+slock.background:    #abb2bf
 
 ! Logo color after initialization
-slock.init:       #14171c
+slock.init:          #14171c
 
 ! Logo colors during input (swapped after each failed attempt)
-slock.input:      #49919a
-slock.input_alt:  #56b6c2
+slock.input:         #49919a
+slock.input_alt:     #56b6c2
 
 ! Logo color on wrong password
-slock.failed:     #be5046
+slock.failed:        #be5046
+
+! Logo colors for Backspace and Alt+Backspace
+slock.backspace:     #7560d3
+slock.backspace_alt: #8677cf
 
 ! Logo colors when CapsLock is on (swapped after each failed attempt)
-slock.caps:       #4889be
-slock.caps_alt:   #61afef
+slock.caps:          #4889be
+slock.caps_alt:      #61afef
 
 ! Blur toggle (0 or 1) and radius
 slock.blur:        1
