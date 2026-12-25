@@ -15,10 +15,10 @@ static const char* colorname[NUMCOLS] = {
 };
 
 /* Blur and pixelation (0 or 1, overridable via Xresources) */
-static int blur = 1;
-static int blurRadius = 5;
-static int pixelation = 0;
-static int pixelSize = 8;
+static int blur = 0;
+static int blurRadius = 10;
+static int pixelation = 1;
+static int pixelSize = 24;
 
 /*
  * Xresources preferences to load at startup
