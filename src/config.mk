@@ -17,7 +17,6 @@ XINERAMAFLAGS = -DXINERAMA
 
 # includes and libs
 INCS = `$(PKG_CONFIG) --cflags x11 xext xrandr libxcrypt imlib2 xinerama`
-
 LIBS = -lm `$(PKG_CONFIG) --libs x11 xext xrandr libxcrypt imlib2` $(XINERAMALIBS)
 
 # flags

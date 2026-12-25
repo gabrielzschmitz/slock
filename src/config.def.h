@@ -47,3 +47,19 @@ static XRectangle rectangles[9] = {
   {0, 3, 1, 3}, {1, 3, 2, 1}, {0, 5, 8, 1}, {3, 0, 1, 5},  {5, 3, 1, 2},
   {7, 3, 1, 2}, {8, 3, 4, 1}, {9, 4, 1, 2}, {11, 4, 1, 2},
 };
+
+/* Media keys handled while locked (masks match dwm keybindings) */
+static MediaKey media_keys[] = {
+  {0, XF86XK_AudioLowerVolume, "pamixer --allow-boost -d 5"},
+  {0, XF86XK_AudioMute, "pamixer -t"},
+  {0, XF86XK_AudioRaiseVolume, "pamixer --allow-boost -i 5"},
+  {0, XF86XK_MonBrightnessUp, "brightnessctl set 10%+"},
+  {0, XF86XK_MonBrightnessDown, "brightnessctl set 10%-"},
+  {0, XF86XK_AudioPlay, "mediatoggle play-pause"},
+  {0, XF86XK_AudioPause, "mediatoggle play-pause"},
+  {0, XF86XK_AudioNext, "mediatoggle next"},
+  {0, XF86XK_AudioPrev, "mediatoggle previous"},
+  {Mod4Mask, XF86XK_AudioLowerVolume, "mediatoggle volume-down"},
+  {Mod4Mask, XF86XK_AudioMute, "mediatoggle mute"},
+  {Mod4Mask, XF86XK_AudioRaiseVolume, "mediatoggle volume-up"},
+};

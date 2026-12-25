@@ -22,6 +22,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/types.h>
+#include <sys/wait.h>
 #include <unistd.h>
 
 #include "util.h"
@@ -39,7 +40,19 @@ typedef struct {
   void* dst;
 } ResourcePref;
 
+typedef struct {
+  unsigned int mask;
+  KeySym keysym;
+  const char* cmd;
+} MediaKey;
+
 #include "config.h"
+
+static uid_t owner_uid, drop_uid;
+static gid_t owner_gid, drop_gid;
+static unsigned int numlockmask;
+static char *owner_name;
+static char *owner_home;
 
 struct lock {
   int screen;
@@ -147,6 +160,50 @@ static void drawlogo(Display* dpy, struct lock* lock, int color) {
   XSync(dpy, False);
 }
 
+static unsigned int
+cleanmask(unsigned int mask) {
+  return mask & ~(LockMask | numlockmask);
+}
+
+/* Keyboard grab blocks dwm's passive grabs. Run configured commands as user. */
+static void
+run_media_cmd(Display* dpy, const char* cmd) {
+  pid_t pid, child;
+  int status, xfd = ConnectionNumber(dpy);
+
+  if (!cmd || !*cmd) return;
+  if (seteuid(0) < 0) return;
+  pid = fork();
+  if (pid == 0) {
+    char runtime_dir[64];
+    char bus_address[128];
+
+    if (initgroups(owner_name, owner_gid) < 0 ||
+        setgid(owner_gid) < 0 || setuid(owner_uid) < 0)
+      _exit(1);
+    if (owner_home) setenv("HOME", owner_home, 1);
+    setenv("USER", owner_name, 1);
+    setenv("LOGNAME", owner_name, 1);
+    snprintf(runtime_dir, sizeof(runtime_dir), "/run/user/%u",
+             (unsigned int)owner_uid);
+    setenv("XDG_RUNTIME_DIR", runtime_dir, 1);
+    snprintf(bus_address, sizeof(bus_address), "unix:path=%s/bus",
+             runtime_dir);
+    if (access(bus_address + sizeof("unix:path=") - 1, F_OK) == 0)
+      setenv("DBUS_SESSION_BUS_ADDRESS", bus_address, 1);
+    child = fork();
+    if (child < 0) _exit(1);
+    if (child > 0) _exit(0);
+    close(xfd);
+    execl("/bin/sh", "sh", "-c", cmd, (char *)NULL);
+    _exit(127);
+  }
+  if (pid > 0)
+    while (waitpid(pid, &status, 0) < 0 && errno == EINTR)
+      ;
+  if (seteuid(drop_uid) < 0) die("slock: seteuid: %s\n", strerror(errno));
+}
+
 static void readpw(Display* dpy, struct xrandr* rr, struct lock** locks,
                    int nscreens, const char* hash) {
   XRRScreenChangeNotifyEvent* rre;
@@ -180,15 +237,18 @@ static void readpw(Display* dpy, struct xrandr* rr, struct lock** locks,
       if (IsFunctionKey(ksym) || IsKeypadKey(ksym) || IsMiscFunctionKey(ksym) ||
           IsPFKey(ksym) || IsPrivateKeypadKey(ksym))
         continue;
+      {
+        int m;
+        for (m = 0; m < LEN(media_keys); m++) {
+          if (ksym == media_keys[m].keysym &&
+              cleanmask(ev.xkey.state) == media_keys[m].mask) {
+            run_media_cmd(dpy, media_keys[m].cmd);
+            break;
+          }
+        }
+        if (m < LEN(media_keys)) continue;
+      }
       switch (ksym) {
-        case XF86XK_AudioLowerVolume:
-        case XF86XK_AudioRaiseVolume:
-        case XF86XK_AudioMute:
-        case XF86XK_AudioStop:
-        case XF86XK_AudioPrev:
-        case XF86XK_AudioNext:
-          XSendEvent(dpy, DefaultRootWindow(dpy), True, KeyPressMask, &ev);
-          break;
         case XK_Return:
           passwd[len] = '\0';
           errno = 0;
@@ -436,11 +496,13 @@ int main(int argc, char** argv) {
   struct lock** locks;
   struct passwd* pwd;
   struct group* grp;
-  uid_t duid;
-  gid_t dgid;
-  const char* hash;
-  Display* dpy;
+  XModifierKeymap* modmap;
+  unsigned int i, j;
   int s, nlocks, nscreens;
+  const char* hash;
+  const char* sudo_uid;
+  struct passwd* owner_pwd;
+  Display* dpy;
 
   if (argc > 1 && !strcmp(argv[1], "-v")) {
     puts("slock-" VERSION);
@@ -449,17 +511,37 @@ int main(int argc, char** argv) {
     usage();
   }
 
+  owner_uid = getuid();
+  owner_gid = getgid();
+  sudo_uid = getenv("SUDO_UID");
+  if (sudo_uid && *sudo_uid) {
+    char* end;
+    unsigned long uid = strtoul(sudo_uid, &end, 10);
+    if (*end == '\0' && uid <= (unsigned long)(uid_t)-1) {
+      owner_uid = (uid_t)uid;
+      if (!(owner_pwd = getpwuid(owner_uid)))
+        die("slock: getpwuid %lu: user entry not found\n", uid);
+      owner_gid = owner_pwd->pw_gid;
+    }
+  }
+  if (!(owner_pwd = getpwuid(owner_uid)))
+    die("slock: getpwuid %u: user entry not found\n", (unsigned int)owner_uid);
+  owner_gid = owner_pwd->pw_gid;
+  owner_name = strdup(owner_pwd->pw_name);
+  owner_home = strdup(owner_pwd->pw_dir);
+  if (!owner_name || !owner_home) die("slock: out of memory\n");
+
   /* validate drop-user and -group */
   errno = 0;
   if (!(pwd = getpwnam(user)))
     die("slock: getpwnam %s: %s\n", user,
         errno ? strerror(errno) : "user entry not found");
-  duid = pwd->pw_uid;
+  drop_uid = pwd->pw_uid;
   errno = 0;
   if (!(grp = getgrnam(group)))
     die("slock: getgrnam %s: %s\n", group,
         errno ? strerror(errno) : "group entry not found");
-  dgid = grp->gr_gid;
+  drop_gid = grp->gr_gid;
 
 #ifdef __linux__
   dontkillme();
@@ -471,10 +553,21 @@ int main(int argc, char** argv) {
 
   if (!(dpy = XOpenDisplay(NULL))) die("slock: cannot open display\n");
 
+  numlockmask = 0;
+  modmap = XGetModifierMapping(dpy);
+  if (modmap) {
+    for (i = 0; i < 8; i++)
+      for (j = 0; j < modmap->max_keypermod; j++)
+        if (modmap->modifiermap[i * modmap->max_keypermod + j] ==
+            XKeysymToKeycode(dpy, XK_Num_Lock))
+          numlockmask = 1U << i;
+    XFreeModifiermap(modmap);
+  }
+
   /* drop privileges */
   if (setgroups(0, NULL) < 0) die("slock: setgroups: %s\n", strerror(errno));
-  if (setgid(dgid) < 0) die("slock: setgid: %s\n", strerror(errno));
-  if (setuid(duid) < 0) die("slock: setuid: %s\n", strerror(errno));
+  if (setgid(drop_gid) < 0) die("slock: setgid: %s\n", strerror(errno));
+  if (seteuid(drop_uid) < 0) die("slock: seteuid: %s\n", strerror(errno));
 
   config_init(dpy);
 
