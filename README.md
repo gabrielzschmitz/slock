@@ -9,7 +9,8 @@
 slock (simple lock) is a lightweight and efficient display locker for X, a
 custom build maintained by
 [gabrielzschmitz](https://github.com/gabrielzschmitz), incorporating patches
-and configuration changes.
+and configuration changes, with a focus on simplicity, security, reliability,
+and a minimal locking experience.
 
 ---
 
