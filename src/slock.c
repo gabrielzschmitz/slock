@@ -240,14 +240,19 @@ static void drawlogo(Display* dpy, struct lock* lock, int color) {
 
       if (segment_l < 0.0) segment_l = 0.0;
       if (segment_l > 1.0) segment_l = 1.0;
-      segment.flags = DoRed | DoGreen | DoBlue;
-      hsltorgb(h, s, segment_l, &segment);
-      if (XAllocColor(dpy, cmap, &segment)) {
-        pixels[j] = segment.pixel;
-        allocated[j] = 1;
-      } else {
+      if (rectangles[i].lightness == 0) {
         pixels[j] = lock->colors[color];
         allocated[j] = 0;
+      } else {
+        segment.flags = DoRed | DoGreen | DoBlue;
+        hsltorgb(h, s, segment_l, &segment);
+        if (XAllocColor(dpy, cmap, &segment)) {
+          pixels[j] = segment.pixel;
+          allocated[j] = 1;
+        } else {
+          pixels[j] = lock->colors[color];
+          allocated[j] = 0;
+        }
       }
       lightness[j] = rectangles[i].lightness;
       ncolors++;
