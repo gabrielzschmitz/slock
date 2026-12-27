@@ -19,6 +19,8 @@ static int blur = 0;
 static int blurRadius = 10;
 static int pixelation = 1;
 static int pixelSize = 24;
+/* Background darkening: 0 disables, 255 gives black. */
+static int darkFilter = 85;
 
 /*
  * Xresources preferences to load at startup
@@ -37,6 +39,7 @@ ResourcePref resources[] = {
   {"blur_radius", INTEGER, &blurRadius},
   {"pixelation", INTEGER, &pixelation},
   {"pixel_size", INTEGER, &pixelSize},
+  {"dark_filter", INTEGER, &darkFilter},
 };
 
 /* treat a cleared input like a wrong password (color) */

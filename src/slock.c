@@ -19,6 +19,7 @@
 #include <math.h>
 #include <pwd.h>
 #include <stdarg.h>
+#include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -595,6 +596,32 @@ void config_init(Display* dpy) {
 
 static void usage(void) { die("usage: slock [-v]\n"); }
 
+static void darken_image(int amount) {
+  int i, count;
+  uint32_t* pixels;
+  unsigned int factor;
+
+  if (!image || amount <= 0) return;
+  if (amount > 255) amount = 255;
+  imlib_context_set_image(image);
+  count = imlib_image_get_width() * imlib_image_get_height();
+  pixels = imlib_image_get_data();
+  factor = 255 - amount;
+  for (i = 0; i < count; i++) {
+    uint32_t pixel = pixels[i];
+    unsigned int alpha = pixel >> 24;
+    unsigned int red = (pixel >> 16) & 0xff;
+    unsigned int green = (pixel >> 8) & 0xff;
+    unsigned int blue = pixel & 0xff;
+
+    red = (red * factor + 127) / 255;
+    green = (green * factor + 127) / 255;
+    blue = (blue * factor + 127) / 255;
+    pixels[i] = (alpha << 24) | (red << 16) | (green << 8) | blue;
+  }
+  imlib_image_put_back_data(pixels);
+}
+
 int main(int argc, char** argv) {
   struct xrandr rr;
   struct lock** locks;
@@ -708,6 +735,7 @@ int main(int argc, char** argv) {
           }
         }
       }
+      darken_image(darkFilter);
     }
   }
 

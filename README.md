@@ -18,6 +18,7 @@ and a minimal locking experience.
 
 - Minimal and lightweight display locker
 - Blurred and optionally pixelated desktop background
+- Configurable dark filter over the captured background
 - Centered custom GZS logo with per-segment HSL lightness
 - State colors for input, failed attempts, CapsLock, and Backspace
 - Alternating input and CapsLock colors after failed attempts
@@ -139,6 +140,9 @@ Each logo rectangle in `src/config.def.h` sets a subtle HSL lightness offset
 from the active logo color. The glyphs map to `█ = 0`, `▓ = -8`, `▒ = -16`, and
 `░ = -24`; hue and saturation stay unchanged.
 
+Set `slock.dark_filter` from `0` (off) to `255` (black overlay). The filter
+applies after blur and pixelation.
+
 Add your preferred colors to `~/.Xresources`:
 
 ```xresources
@@ -170,6 +174,9 @@ slock.blur_radius: 5
 ! Pixelation toggle (0 or 1) and block size
 slock.pixelation: 0
 slock.pixel_size: 8
+
+! Background darkening: 0 (off) to 255 (black)
+slock.dark_filter: 48
 ```
 
 Load the settings with `xrdb`:
