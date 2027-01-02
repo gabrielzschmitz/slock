@@ -45,6 +45,9 @@ ResourcePref resources[] = {
 /* treat a cleared input like a wrong password (color) */
 static const int failonclear = 1;
 
+/* time in seconds to cancel lock with mouse movement */
+static const int timetocancel = 5;
+
 /* Custom GZS logo geometry (grid units) */
 static const int logosize = 50;
 static const int logow = 23; /* Grid width for center alignment */

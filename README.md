@@ -111,6 +111,7 @@ This build includes the following patches:
 - [alternate colors](https://tools.suckless.org/slock/patches/alternate-colors/)
 - [caps color](https://tools.suckless.org/slock/patches/capscolor/)
 - [media keys](https://tools.suckless.org/slock/patches/mediakeys/)
+- [quick cancel](https://tools.suckless.org/slock/patches/quickcancel/)
 - [Xresources](https://tools.suckless.org/slock/patches/xresources/)
 
 All patch files are available in [`src/patches/`](./src/patches/).

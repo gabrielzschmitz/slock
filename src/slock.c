@@ -25,11 +25,14 @@
 #include <string.h>
 #include <sys/types.h>
 #include <sys/wait.h>
+#include <time.h>
 #include <unistd.h>
 
 #include "util.h"
 
 char* argv0;
+
+static struct timespec locktime;
 
 enum {
   BACKGROUND,
@@ -328,6 +331,10 @@ static void readpw(Display* dpy, struct xrandr* rr, struct lock** locks,
     caps = indicators & 1;
 
   while (running && !XNextEvent(dpy, &ev)) {
+    struct timespec now;
+    clock_gettime(CLOCK_MONOTONIC, &now);
+    running = !((now.tv_sec - locktime.tv_sec < timetocancel) &&
+                (ev.type == MotionNotify));
     if (ev.type == KeyPress) {
       keycolor = -1;
       explicit_bzero(&buf, sizeof(buf));
@@ -532,6 +539,7 @@ static struct lock* lockscreen(Display* dpy, struct xrandr* rr, int screen) {
       if (rr->active) XRRSelectInput(dpy, lock->win, RRScreenChangeNotifyMask);
 
       XSelectInput(dpy, lock->root, SubstructureNotifyMask);
+      clock_gettime(CLOCK_MONOTONIC, &locktime);
       drawlogo(dpy, lock, INIT);
       return lock;
     }
